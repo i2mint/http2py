@@ -262,7 +262,9 @@
         <article role="main" id="furo-main-content">
           <section id="module-http2py.global_state">
 <span id="http2py-global-state"></span><h1>http2py.global_state<a class="headerlink" href="#module-http2py.global_state" title="Link to this heading">¶</a></h1>
-<p>Process-wide state (notably the shared <code class="docutils literal notranslate"><span class="pre">requests</span></code> session) for the clients.</p>
+<p>A process-wide key-value store.</p>
+<p><code class="docutils literal notranslate"><span class="pre">HttpClient</span></code> does not use it: each client has its own session unless a
+<code class="docutils literal notranslate"><span class="pre">session_state</span></code> is passed to share one.</p>
 <p class="rubric">Functions</p>
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
@@ -320,7 +322,7 @@
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=aaf63c28"></script>
+</div><script src="../_static/documentation_options.js?v=03b6484e"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

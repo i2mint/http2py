@@ -2,7 +2,6 @@
 
 > Tools to create python binders to http web services.
 
-
 ## Pages in this subsection
 
 - [http2py](http2py.html.md): Tools to make python objects that facade http requests.
@@ -14,7 +13,7 @@
 - [http2py.decorators](http2py.decorators.html.md): Response handling: map http status codes to exceptions, decode the payload.
 - [http2py.default_configs](http2py.default_configs.html.md): Default output transformations used when a method spec does not supply one.
 - [http2py.example_cli](http2py.example_cli.html.md): A tiny worked example of the CLI-making tools, used by the docs and by hand.
-- [http2py.global_state](http2py.global_state.html.md): Process-wide state (notably the shared &#96;requests&#96; session) for the clients.
+- [http2py.global_state](http2py.global_state.html.md): A process-wide key-value store.
 - [http2py.http2py_cls](http2py.http2py_cls.html.md): (Http) Requests for humans
 - [http2py.py2request](http2py.py2request.html.md): Won’t show the details here, but if you are used to it’s not that hard,
 - [http2py.testing_utils](http2py.testing_utils.html.md): Helpers for testing code that talks to an http service.

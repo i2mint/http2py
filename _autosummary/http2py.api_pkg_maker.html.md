@@ -42,7 +42,7 @@ Where built packages are written. `expanduser` rather than
 `os.environ["HOME"]`: the latter is a module-import-time `KeyError` on
 Windows, which would take the whole package down with it.
 
-### http2py.api_pkg_maker.api_pkg_files(openapi_spec=None, openapi_url=None, pkg_name=None, pkg_version=None, pkg_description=None, pkg_author=None, pkg_license=None, , binary_loads=None)
+### http2py.api_pkg_maker.api_pkg_files(openapi_spec=None, openapi_url=None, pkg_name=None, pkg_version=None, pkg_description=None, pkg_author=None, pkg_license=None, `*`, binary_loads=None)
 
 The source files of the package [`mk_api_pkg()`](#http2py.api_pkg_maker.mk_api_pkg) builds, as
 `{relative path: text}` (see [`mk_api_pkg()`](#http2py.api_pkg_maker.mk_api_pkg) for the arguments).
@@ -57,7 +57,7 @@ Entry point for the `api-pkg-maker` console script; returns the exit code.
 `cw.dispatch` returns the code rather than exiting, and
 `[project.scripts]` wraps this in `sys.exit(main())`.
 
-### http2py.api_pkg_maker.mk_api_pkg(openapi_spec=None, openapi_url=None, pkg_name=None, pkg_version=None, pkg_description=None, pkg_author=None, pkg_license=None, , binary_loads=None, output_dir=None)
+### http2py.api_pkg_maker.mk_api_pkg(openapi_spec=None, openapi_url=None, pkg_name=None, pkg_version=None, pkg_description=None, pkg_author=None, pkg_license=None, `*`, binary_loads=None, output_dir=None)
 
 Build a pip installable package containing the functions to consume a running
 webservice application executed with py2http.

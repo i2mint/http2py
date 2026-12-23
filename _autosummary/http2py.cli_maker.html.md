@@ -23,7 +23,7 @@ reproduces the grammar this module has always produced – see
 | [`mk_sig_argparse_friendly`](#http2py.cli_maker.mk_sig_argparse_friendly)(sig)                      | Modifies a signature to change all leading underscores in param names to trailing underscores, to ensure compatibility with argparse                                                            |
 | [`register_cli_method`](#http2py.cli_maker.register_cli_method)(openapi_spec, client_method)   | Creates a CLI-friendly function to instantiate an HttpClient with appropriate authentication arguments and call a particular method of the client instance                                      |
 
-### http2py.cli_maker.CLI_CONVENTION *= Convention(naming='by_name_if_kwonly', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, decode=<function argh_decode>, egress=<function argh_egress>)*
+### http2py.cli_maker.CLI_CONVENTION *= Convention(naming='by_name_if_kwonly', short_flags=True, hyphenate_commands=True, hyphenate_groups=False, default_in_help=True, hints_when_declared=False, resolve_hints=False, help_from_docstring=False, decode=<function argh_decode>, egress=<function argh_egress>)*
 
 How the command line is derived from a signature.
 
@@ -41,7 +41,7 @@ faithfully reproduces argh’s *explicit* `BY_NAME_IF_HAS_DEFAULT` policy.
 This module never selected a policy, and argh’s no-policy legacy mode is the
 one that matches `BY_NAME_IF_KWONLY` here.
 
-### http2py.cli_maker.dispatch_cli(openapi_spec='', url='', filename='', parse_yaml=False, config_filename='/home/runner/.http2py/credentials.json', , binary_loads=None)
+### http2py.cli_maker.dispatch_cli(openapi_spec='', url='', filename='', parse_yaml=False, config_filename='/home/runner/.http2py/credentials.json', `*`, binary_loads=None)
 
 Makes a CLI parser with mk_cli and then runs it (see documentation of mk_cli)
 
@@ -58,7 +58,7 @@ exiting, so the non-zero case is re-raised here.
 Wraps a function to expose a signature that is compatible with argparse by stripping leading
 underscores from all keyword arguments, but does not mutate the signature of the original function
 
-### http2py.cli_maker.mk_cli(openapi_spec='', url='', filename='', parse_yaml=False, config_filename='/home/runner/.http2py/credentials.json', , binary_loads=None)
+### http2py.cli_maker.mk_cli(openapi_spec='', url='', filename='', parse_yaml=False, config_filename='/home/runner/.http2py/credentials.json', `*`, binary_loads=None)
 
 Creates a CLI parser that exposes all of the methods of an HTTP client defined by an OpenAPI spec.
 Accepts either an OpenAPI spec dict, a url, or path to a local file.
@@ -80,7 +80,7 @@ Accepts either an OpenAPI spec dict, a url, or path to a local file.
 Modifies a signature to change all leading underscores in param names
 to trailing underscores, to ensure compatibility with argparse
 
-### http2py.cli_maker.register_cli_method(openapi_spec, client_method, expected_auth_kwargs=None, config_filename='/home/runner/.http2py/credentials.json', profile='', , binary_loads=None)
+### http2py.cli_maker.register_cli_method(openapi_spec, client_method, expected_auth_kwargs=None, config_filename='/home/runner/.http2py/credentials.json', profile='', `*`, binary_loads=None)
 
 Creates a CLI-friendly function to instantiate an HttpClient with appropriate authentication
 arguments and call a particular method of the client instance

@@ -118,7 +118,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Utility to help in making templated method_specs dicts to be used to define a Py2Request object.
 
-### http2py.py2request.check_url_template(url_template, , query_arg_names=())
+### http2py.py2request.check_url_template(url_template, `*`, query_arg_names=())
 
 Return `url_template` if no placeholder in it, nor any of the
 `query_arg_names` (appended as `?name={name}` when calling), reads into an
