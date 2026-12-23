@@ -67,7 +67,8 @@ class HttpClient:
         :param session_state: ``{"session": ..., "refresh_inputs": {...}}`` to share
             one session, with the credentials on it (a login included), between clients
             of the same service. By default each client has its own. An ``api_key`` or
-            ``jwt`` given here is put on the session used, shared or not.
+            ``jwt`` given here is put on the session used, shared or not, so on a shared
+            session the last client given one replaces the earlier one's.
         :param base_url: A base url to enforce if you don't want to take the base url from the OpenAPI spec
         :param verify_cert: If True, it verifies the SSL certificate validity for each https request.
         :param binary_loads: How to decode binary (octet-stream) responses. By
@@ -139,7 +140,7 @@ class HttpClient:
         if auth_type == "apiKey":
             self.auth_type = "api_key"
             api_key = auth_kwargs.get("api_key", None)
-            if api_key is not None:
+            if api_key:
                 self.set_header({"Authorization": api_key})
         elif auth_type == "bearerAuth":
             self.auth_type = "login"

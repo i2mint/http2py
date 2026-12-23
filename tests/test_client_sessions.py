@@ -117,3 +117,9 @@ def test_credentials_go_on_a_passed_session():
         _bearer_spec("A", "https://a.example.org"), session_state=with_jwt, jwt="J"
     )
     assert with_jwt["session"].headers["Authorization"] == "Bearer J"
+
+
+def test_an_empty_api_key_sends_no_header():
+    """The CLI passes ``api_key=""`` when its config has no key."""
+    client = HttpClient(_spec("A", "https://a.example.org"), api_key="")
+    assert "Authorization" not in client.session.headers
