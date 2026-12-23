@@ -1,8 +1,9 @@
 """Response handling: map http status codes to exceptions, decode the payload.
 
 ``handle_json_resp`` / ``handle_binary_resp`` / ``handle_raw_resp`` wrap an
-output transformation so it only ever sees a successful response of the
-expected content type.
+output transformation so it only ever sees a successful (2xx) response of the
+expected content type. A success without a body (a 204, or an empty body where json
+is expected) gives ``None``, without calling the transformation.
 
 Binary (``application/octet-stream``) responses are never unpickled unless asked:
 unpickling runs code chosen by whoever produced the bytes, so a spoofed or
@@ -38,6 +39,10 @@ from i2.errors import (
 )
 
 from http2py.constants import BINARY_CONTENT_TYPE, JSON_CONTENT_TYPE, RAW_CONTENT_TYPE
+
+
+#: The successes that never have a body: "No Content" and "Reset Content".
+NO_CONTENT_STATUS_CODES = frozenset({204, 205})
 
 
 def _handle_error(resp) -> NoReturn:
@@ -111,9 +116,16 @@ def _handle_resp(func, content_type, *, loads: Optional[Callable[[bytes], Any]] 
     check_loads(loads)
 
     def output_trans(resp):
-        if resp.status_code == 200:
+        if 200 <= resp.status_code < 300:
+            if resp.status_code in NO_CONTENT_STATUS_CODES:
+                return None
             if content_type == JSON_CONTENT_TYPE:
-                output = resp.json()
+                try:
+                    output = resp.json()
+                except ValueError:
+                    if resp.content:
+                        raise
+                    return None  # an empty body, e.g. of a 201 or a 202
             elif content_type == BINARY_CONTENT_TYPE:
                 if loads is None:
                     raise BinaryResponseNotDecoded(
