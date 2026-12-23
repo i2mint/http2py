@@ -3,7 +3,7 @@
 ``handle_json_resp`` / ``handle_binary_resp`` / ``handle_raw_resp`` wrap an
 output transformation so it only ever sees a successful (2xx) response of the
 expected content type. A success without a body (a 204, or an empty body where json
-is expected) gives ``None``, without calling the transformation.
+is expected, or where there is no ``loads`` to decode it) gives ``None``, without calling the transformation.
 
 Binary (``application/octet-stream``) responses are never unpickled unless asked:
 unpickling runs code chosen by whoever produced the bytes, so a spoofed or
@@ -42,7 +42,7 @@ from http2py.constants import BINARY_CONTENT_TYPE, JSON_CONTENT_TYPE, RAW_CONTEN
 
 
 #: The successes that never have a body: "No Content" and "Reset Content".
-NO_CONTENT_STATUS_CODES = frozenset({204, 205})
+_NO_CONTENT_STATUS_CODES = frozenset({204, 205})
 
 
 def _handle_error(resp) -> NoReturn:
@@ -117,7 +117,7 @@ def _handle_resp(func, content_type, *, loads: Optional[Callable[[bytes], Any]] 
 
     def output_trans(resp):
         if 200 <= resp.status_code < 300:
-            if resp.status_code in NO_CONTENT_STATUS_CODES:
+            if resp.status_code in _NO_CONTENT_STATUS_CODES:
                 return None
             if content_type == JSON_CONTENT_TYPE:
                 try:
@@ -128,6 +128,8 @@ def _handle_resp(func, content_type, *, loads: Optional[Callable[[bytes], Any]] 
                     return None  # an empty body, e.g. of a 201 or a 202
             elif content_type == BINARY_CONTENT_TYPE:
                 if loads is None:
+                    if not resp.content:
+                        return None  # nothing to decode
                     raise BinaryResponseNotDecoded(
                         "Got a binary response but no loads=... to decode it. "
                         "Binary responses are no longer unpickled by default, "

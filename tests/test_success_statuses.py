@@ -43,6 +43,11 @@ def test_an_empty_body_where_json_is_expected_gives_none(status_code):
     assert handle_json_resp(_wrapped)(_response(status_code)) is None
 
 
+def test_an_empty_binary_body_is_none_unless_there_is_a_decoder():
+    assert handle_binary_resp(_wrapped)(_response(201)) is None
+    assert handle_binary_resp(_wrapped, loads=bytes)(_response(201)) == _wrapped(b"")
+
+
 def test_a_body_that_is_not_json_still_raises():
     with pytest.raises(json.JSONDecodeError):
         handle_json_resp(_wrapped)(_response(200, b"<html>"))
