@@ -2,8 +2,9 @@
 
 ``handle_json_resp`` / ``handle_binary_resp`` / ``handle_raw_resp`` wrap an
 output transformation so it only ever sees a successful (2xx) response of the
-expected content type. A success without a body (a 204, or an empty body where json
-is expected, or where there is no ``loads`` to decode it) gives ``None``, without calling the transformation.
+expected content type. A success without a body gives ``None``, without calling the
+transformation: a 204 or 205, an empty body where json is expected, or an empty binary
+body when there is no ``loads``.
 
 Binary (``application/octet-stream``) responses are never unpickled unless asked:
 unpickling runs code chosen by whoever produced the bytes, so a spoofed or
