@@ -255,8 +255,10 @@
 <span></span><span class="sd">"""Response handling: map http status codes to exceptions, decode the payload.</span>
 
 <span class="sd">``handle_json_resp`` / ``handle_binary_resp`` / ``handle_raw_resp`` wrap an</span>
-<span class="sd">output transformation so it only ever sees a successful response of the</span>
-<span class="sd">expected content type.</span>
+<span class="sd">output transformation so it only ever sees a successful (2xx) response of the</span>
+<span class="sd">expected content type. A success without a body gives ``None``, without calling the</span>
+<span class="sd">transformation: a 204 or 205, an empty body where json is expected, or an empty binary</span>
+<span class="sd">body when there is no ``loads``.</span>
 
 <span class="sd">Binary (``application/octet-stream``) responses are never unpickled unless asked:</span>
 <span class="sd">unpickling runs code chosen by whoever produced the bytes, so a spoofed or</span>
@@ -292,6 +294,10 @@
 <span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">http2py.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">BINARY_CONTENT_TYPE</span><span class="p">,</span> <span class="n">JSON_CONTENT_TYPE</span><span class="p">,</span> <span class="n">RAW_CONTENT_TYPE</span>
+
+
+<span class="c1">#: The successes that never have a body: "No Content" and "Reset Content".</span>
+<span class="n">_NO_CONTENT_STATUS_CODES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="mi">204</span><span class="p">,</span> <span class="mi">205</span><span class="p">})</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_handle_error</span><span class="p">(</span><span class="n">resp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NoReturn</span><span class="p">:</span>
@@ -374,11 +380,20 @@
     <span class="n">check_loads</span><span class="p">(</span><span class="n">loads</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">output_trans</span><span class="p">(</span><span class="n">resp</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">resp</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="k">if</span> <span class="mi">200</span> <span class="o">&lt;=</span> <span class="n">resp</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&lt;</span> <span class="mi">300</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">resp</span><span class="o">.</span><span class="n">status_code</span> <span class="ow">in</span> <span class="n">_NO_CONTENT_STATUS_CODES</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
             <span class="k">if</span> <span class="n">content_type</span> <span class="o">==</span> <span class="n">JSON_CONTENT_TYPE</span><span class="p">:</span>
-                <span class="n">output</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">output</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+                <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+                        <span class="k">raise</span>
+                    <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># an empty body, e.g. of a 201 or a 202</span>
             <span class="k">elif</span> <span class="n">content_type</span> <span class="o">==</span> <span class="n">BINARY_CONTENT_TYPE</span><span class="p">:</span>
                 <span class="k">if</span> <span class="n">loads</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">content</span><span class="p">:</span>
+                        <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># nothing to decode</span>
                     <span class="k">raise</span> <span class="n">BinaryResponseNotDecoded</span><span class="p">(</span>
                         <span class="s2">"Got a binary response but no loads=... to decode it. "</span>
                         <span class="s2">"Binary responses are no longer unpickled by default, "</span>
@@ -433,7 +448,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=03b6484e"></script>
+</div><script src="../../_static/documentation_options.js?v=2307d2a5"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -264,8 +264,10 @@
 <span id="http2py-decorators"></span><h1>http2py.decorators<a class="headerlink" href="#module-http2py.decorators" title="Link to this heading">¶</a></h1>
 <p>Response handling: map http status codes to exceptions, decode the payload.</p>
 <p><code class="docutils literal notranslate"><span class="pre">handle_json_resp</span></code> / <code class="docutils literal notranslate"><span class="pre">handle_binary_resp</span></code> / <code class="docutils literal notranslate"><span class="pre">handle_raw_resp</span></code> wrap an
-output transformation so it only ever sees a successful response of the
-expected content type.</p>
+output transformation so it only ever sees a successful (2xx) response of the
+expected content type. A success without a body gives <code class="docutils literal notranslate"><span class="pre">None</span></code>, without calling the
+transformation: a 204 or 205, an empty body where json is expected, or an empty binary
+body when there is no <code class="docutils literal notranslate"><span class="pre">loads</span></code>.</p>
 <p>Binary (<code class="docutils literal notranslate"><span class="pre">application/octet-stream</span></code>) responses are never unpickled unless asked:
 unpickling runs code chosen by whoever produced the bytes, so a spoofed or
 compromised server could run code on the client. Pass <code class="docutils literal notranslate"><span class="pre">loads=</span></code> to
@@ -411,7 +413,7 @@ that opting into pickled responses is explicit and visible at the call site:</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=03b6484e"></script>
+</div><script src="../_static/documentation_options.js?v=2307d2a5"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
