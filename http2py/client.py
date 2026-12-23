@@ -65,8 +65,9 @@ class HttpClient:
         :param openapi_spec: A server specification in OpenAPI format
         :param url: The url to fetch the OpenAPI specification. It will overwrite `openapi_spec` if provided.
         :param session_state: ``{"session": ..., "refresh_inputs": {...}}`` to share
-            one session (and its credentials) between clients of the same service. By
-            default each client has its own.
+            one session, with the credentials on it (a login included), between clients
+            of the same service. By default each client has its own. An ``api_key`` or
+            ``jwt`` given here is put on the session used, shared or not.
         :param base_url: A base url to enforce if you don't want to take the base url from the OpenAPI spec
         :param verify_cert: If True, it verifies the SSL certificate validity for each https request.
         :param binary_loads: How to decode binary (octet-stream) responses. By
@@ -98,19 +99,17 @@ class HttpClient:
             self.base_url = base_url
         else:
             self.base_url = glom(openapi_spec, "servers.0.url")
-        security = openapi_spec.get("security", None)
-        self.session = Session()
-        if security:
-            self.init_security(openapi_spec, **auth_kwargs)
         if not session_state:
-            # Each client keeps its own session: its credentials go to its own service.
-            session_state = {"session": self.session, "refresh_inputs": {}}
+            # Each client has its own session: its credentials go to its own service.
+            session_state = {"session": Session(), "refresh_inputs": {}}
         self.session = session_state.get("session")
         if not self.session:
             raise ValueError("No session provided when instantiating HttpClient")
         self.refresh_inputs = session_state.get("refresh_inputs")
         if self.refresh_inputs is None:
             raise ValueError("No refresh inputs provided when instantiating HttpClient")
+        if openapi_spec.get("security", None):
+            self.init_security(openapi_spec, **auth_kwargs)
         self.routes = {}
         # Names derived from the spec must avoid every explicit name, and a suffixed
         # name must not take the natural name of a route that comes later.
@@ -140,7 +139,8 @@ class HttpClient:
         if auth_type == "apiKey":
             self.auth_type = "api_key"
             api_key = auth_kwargs.get("api_key", None)
-            self.set_header({"Authorization": api_key})
+            if api_key is not None:
+                self.set_header({"Authorization": api_key})
         elif auth_type == "bearerAuth":
             self.auth_type = "login"
             login_details = glom(
@@ -270,7 +270,8 @@ class HttpClient:
         if not self.login_args:
             raise ValueError(
                 "Login was called without any login inputs. "
-                "Check your initialization arguments for HttpClient."
+                "Check your initialization arguments for HttpClient, or pass the "
+                "session_state of a client that is logged in to share its session."
             )
         login_result = request("post", self.login_url, json=self.login_args).json()
         return self.receive_login(login_result)

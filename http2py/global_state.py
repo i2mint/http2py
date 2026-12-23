@@ -1,4 +1,8 @@
-"""Process-wide state (notably the shared ``requests`` session) for the clients."""
+"""A process-wide key-value store.
+
+``HttpClient`` does not use it: each client has its own session unless a
+``session_state`` is passed to share one.
+"""
 
 from requests import request, Session
 
