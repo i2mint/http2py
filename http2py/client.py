@@ -18,7 +18,6 @@ from http2py.py2request import (
     mk_request_function,
 )
 from http2py.decorators import check_loads
-from http2py.global_state import get_global_state
 
 
 class HttpClient:
@@ -65,7 +64,9 @@ class HttpClient:
 
         :param openapi_spec: A server specification in OpenAPI format
         :param url: The url to fetch the OpenAPI specification. It will overwrite `openapi_spec` if provided.
-        :param session: A session for HTTP requests
+        :param session_state: ``{"session": ..., "refresh_inputs": {...}}`` to share
+            one session (and its credentials) between clients of the same service. By
+            default each client has its own.
         :param base_url: A base url to enforce if you don't want to take the base url from the OpenAPI spec
         :param verify_cert: If True, it verifies the SSL certificate validity for each https request.
         :param binary_loads: How to decode binary (octet-stream) responses. By
@@ -102,10 +103,8 @@ class HttpClient:
         if security:
             self.init_security(openapi_spec, **auth_kwargs)
         if not session_state:
-            session_state = get_global_state(
-                "session_state",
-                {"session": self.session, "refresh_inputs": {}},
-            )
+            # Each client keeps its own session: its credentials go to its own service.
+            session_state = {"session": self.session, "refresh_inputs": {}}
         self.session = session_state.get("session")
         if not self.session:
             raise ValueError("No session provided when instantiating HttpClient")
