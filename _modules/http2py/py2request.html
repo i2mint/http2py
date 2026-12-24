@@ -949,6 +949,18 @@
     <span class="k">return</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">default_path_to_func_name</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">pathname</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"root"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_response_type</span><span class="p">(</span><span class="n">openapi_method_spec</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The content type of a route's successful answer, or None if it declares none:</span>
+<span class="sd">    that of its 200, else of the first 2xx that has content."""</span>
+    <span class="n">responses</span> <span class="o">=</span> <span class="n">openapi_method_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">status</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">responses</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">status</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">status</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"200"</span><span class="p">):</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="p">(</span><span class="n">responses</span><span class="p">[</span><span class="n">status</span><span class="p">]</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content"</span><span class="p">)</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">content</span> <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">status</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"2"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">content</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">content</span><span class="p">))</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">mk_method_spec_from_openapi_method_spec</span><span class="p">(</span>
     <span class="n">openapi_method_spec</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"post"</span><span class="p">,</span>
@@ -1017,9 +1029,11 @@
         <span class="n">method_name</span><span class="o">=</span><span class="n">_route_name</span><span class="p">(</span><span class="n">openapi_method_spec</span><span class="p">,</span> <span class="n">method</span><span class="p">,</span> <span class="n">pathname</span><span class="p">,</span> <span class="n">url_template</span><span class="p">),</span>
         <span class="n">docstring</span><span class="o">=</span><span class="n">openapi_method_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
         <span class="n">content_type</span><span class="o">=</span><span class="n">content_type</span><span class="p">,</span>
-        <span class="n">response_type</span><span class="o">=</span><span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">glom</span><span class="p">(</span><span class="n">openapi_method_spec</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"responses.200.content"</span><span class="p">))),</span>
         <span class="n">arg_specs</span><span class="o">=</span><span class="n">arg_specs</span><span class="p">,</span>
     <span class="p">)</span>
+    <span class="n">response_type</span> <span class="o">=</span> <span class="n">_response_type</span><span class="p">(</span><span class="n">openapi_method_spec</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">response_type</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">method_spec</span><span class="p">[</span><span class="s2">"response_type"</span><span class="p">]</span> <span class="o">=</span> <span class="n">response_type</span>
     <span class="k">return</span> <span class="n">method_spec</span>
 
 
@@ -1344,7 +1358,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=2307d2a5"></script>
+</div><script src="../../_static/documentation_options.js?v=8a47a6c3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

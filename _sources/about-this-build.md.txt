@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 16:02 UTC** from commit <a href="https://github.com/i2mint/http2py/commit/1524c785a5a512e0330066853a438f2128c5e2e8"><code>1524c78</code></a> on branch <code>master</code>, for **http2py 0.1.46** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-24 08:32 UTC** from commit <a href="https://github.com/i2mint/http2py/commit/1ad33eab73e7c43255d51d48670f0e1444857647"><code>1ad33ea</code></a> on branch <code>master</code>, for **http2py 0.1.47** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.47) is ahead of the latest release on PyPI (0.1.46): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/http2py/commit/1524c785a5a512e0330066853a438f2128c5e2e8"><code>1524c785a5a512e0330066853a438f2128c5e2e8</code></a> |
+| Commit | <a href="https://github.com/i2mint/http2py/commit/1ad33eab73e7c43255d51d48670f0e1444857647"><code>1ad33eab73e7c43255d51d48670f0e1444857647</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | <code>0.1.46</code> |
+| Tags at this commit | <code>0.1.47</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/i2mint/http2py</code> |
 
@@ -26,15 +28,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/http2py</code> |
-| Run | <a href="https://github.com/i2mint/http2py/actions/runs/51375755149">51375755149</a> |
+| Run | <a href="https://github.com/i2mint/http2py/actions/runs/51546077159">51546077159</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>152fa4caa538f4a811443dc506059869b0af48b1</code> (in the history of the built commit) |
+| Event commit | <code>4c59c0417596b39444b80b4b0191ce28dceab699</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.28 |
+| epythet | 0.2.32 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +55,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/http2py/0.1.46/">0.1.46</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/http2py/0.1.46/">0.1.46</a>, older than the documented version (0.1.47).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/http2py && cd http2py
-git checkout 1524c785a5a512e0330066853a438f2128c5e2e8
-pip install "epythet==0.2.28"
+git checkout 1ad33eab73e7c43255d51d48670f0e1444857647
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
