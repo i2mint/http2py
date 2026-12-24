@@ -151,8 +151,10 @@ class HttpClient:
             )
             self.login_url = login_details.get("login_url", None)
             self.login_input_keys = login_details.get("login_inputs", [])
-            # a subclass may have one of its own
-            self.refresh_url = login_details.get("refresh_url") or self.refresh_url
+            # that of a subclass, if it has one, is before the document's
+            self.refresh_url = type(self).refresh_url or login_details.get(
+                "refresh_url", ""
+            )
             self.login_args = self._filled_login_inputs(auth_kwargs)
             self.refresh_input_keys = login_details.get("refresh_inputs", [])
             self.login_response_keys = login_details.get("outputs", [])
@@ -291,7 +293,11 @@ class HttpClient:
         taken from the login inputs."""
         if not self.refresh_url or not self.refresh_inputs:
             return self._login()
-        inputs = {k: v for k, v in self.login_args.items() if k in self.refresh_input_keys}
+        inputs = {
+            k: v
+            for k, v in (self.login_args or {}).items()
+            if k in self.refresh_input_keys
+        }
         try:
             response = request(
                 "post", self.refresh_url, json={**inputs, **self.refresh_inputs}
@@ -333,7 +339,9 @@ class HttpClient:
                 f"Could not find authentication credentials for profile {profile} in file {config}"
             )
         self.login_args = self._filled_login_inputs(new_auth)
-        self.refresh_inputs.clear()  # they are of the profile in use until now
+        # a profile starts afresh
+        self.refresh_inputs.clear()
+        self.session.headers.pop("Authorization", None)
         self._login()
 
     def is_request_method(self, methodname):

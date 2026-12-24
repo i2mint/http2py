@@ -4,7 +4,7 @@ import json
 
 import pytest
 from i2.errors import AuthorizationError
-from requests import ConnectionError, Response
+from requests import ConnectionError, Response, Session
 
 from http2py import HttpClient
 
@@ -173,6 +173,7 @@ def test_a_profile_starts_without_refresh_inputs(service, tmp_path, answer):
             login()
         except AuthorizationError:
             assert "error" in answer
+            assert _authorization(client) is None
         assert posts[-1] == (LOGIN, {"email": "o", "password": "q"})
 
 
@@ -182,8 +183,20 @@ def test_the_refresh_url_of_a_subclass_is_used(service):
     class Client(HttpClient):
         refresh_url = REFRESH
 
-    details = {k: v for k, v in DETAILS.items() if k != "refresh_url"}
+    details = {**DETAILS, "refresh_url": "http://example.org/of-the-document"}
     client = _client(cls=Client, details=details, **INPUTS)
     client.ensure_login()
     client.refresh_login()
     assert posts[-1][0] == REFRESH
+
+
+def test_a_refresh_without_declared_security(service):
+    _, posts = service
+
+    class Client(HttpClient):
+        refresh_url = REFRESH
+
+    spec = {"info": {"title": "t", "version": "1"}, "servers": [{"url": "http://example.org"}], "paths": {}}
+    state = {"session": Session(), "refresh_inputs": {"refresh_token": "r1"}}
+    Client(spec, session_state=state).refresh_login()
+    assert posts == [(REFRESH, {"refresh_token": "r1"})]
