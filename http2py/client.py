@@ -7,7 +7,7 @@ and exposes each declared route as a normal python method.
 import warnings
 
 from glom import glom
-from requests import request, get, Session
+from requests import RequestException, request, get, Session
 from i2.errors import AuthorizationError
 
 from http2py.authentication import mk_auth, DFLT_CONFIG_FILENAME
@@ -151,7 +151,8 @@ class HttpClient:
             )
             self.login_url = login_details.get("login_url", None)
             self.login_input_keys = login_details.get("login_inputs", [])
-            self.refresh_url = login_details.get("refresh_url", None)
+            # a subclass may have one of its own
+            self.refresh_url = login_details.get("refresh_url") or self.refresh_url
             self.login_args = self._filled_login_inputs(auth_kwargs)
             self.refresh_input_keys = login_details.get("refresh_inputs", [])
             self.login_response_keys = login_details.get("outputs", [])
@@ -160,7 +161,11 @@ class HttpClient:
                 self.set_header({"Authorization": f"Bearer {jwt}"})
 
     def _filled_login_inputs(self, inputs) -> dict:
-        return {k: v for k, v in inputs.items() if k in self.login_input_keys and v}
+        return {
+            k: v
+            for k, v in inputs.items()
+            if k in self.login_input_keys and v not in (None, "")
+        }
 
     def register_method(
         self, url_template, http_method, openapi_method_spec, *, pathname=None
@@ -280,22 +285,31 @@ class HttpClient:
 
     def refresh_login(self):
         """Renew the credentials at the refresh url, or by a login: without a refresh
-        url or refresh inputs, or if the refresh is refused and there are login inputs."""
+        url or refresh inputs, or if the refresh fails and there are login inputs.
+
+        The refresh inputs that a login does not give, such as an account name, are
+        taken from the login inputs."""
         if not self.refresh_url or not self.refresh_inputs:
             return self._login()
-        response = request("post", self.refresh_url, json=self.refresh_inputs)
+        inputs = {k: v for k, v in self.login_args.items() if k in self.refresh_input_keys}
         try:
+            response = request(
+                "post", self.refresh_url, json={**inputs, **self.refresh_inputs}
+            )
             if not response.ok:
                 raise AuthorizationError(
                     f"The refresh was refused (status {response.status_code})"
                 )
             refresh_result = response.json()
+            if not isinstance(refresh_result, dict):
+                raise AuthorizationError("The refresh gave no object")
             if "jwt" in self.login_response_keys and not refresh_result.get("jwt"):
                 raise AuthorizationError(
                     refresh_result.get("error") or "The refresh gave no jwt"
                 )
             return self.receive_login(refresh_result)
-        except (AuthorizationError, ValueError):  # ValueError: the answer is not JSON
+        # RequestException: no answer; ValueError: an answer that is not JSON
+        except (AuthorizationError, RequestException, ValueError):
             if not self.login_args:
                 raise
             return self._login()
@@ -319,6 +333,7 @@ class HttpClient:
                 f"Could not find authentication credentials for profile {profile} in file {config}"
             )
         self.login_args = self._filled_login_inputs(new_auth)
+        self.refresh_inputs.clear()  # they are of the profile in use until now
         self._login()
 
     def is_request_method(self, methodname):

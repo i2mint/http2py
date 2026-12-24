@@ -4,7 +4,7 @@ import json
 
 import pytest
 from i2.errors import AuthorizationError
-from requests import Response
+from requests import ConnectionError, Response
 
 from http2py import HttpClient
 
@@ -38,13 +38,15 @@ def service(monkeypatch):
 
     def request(method, url, json=None, **kwargs):
         posts.append((url, dict(json)))
+        if isinstance(answers[url], Exception):
+            raise answers[url]
         return answers[url]
 
     monkeypatch.setattr("http2py.client.request", request)
     return answers, posts
 
 
-def _client(*, details=DETAILS, **auth_kwargs):
+def _client(*, details=DETAILS, cls=HttpClient, **auth_kwargs):
     schemes = {"bearerAuth": {"x-login": details}}
     spec = {
         "info": {"title": "t", "version": "1"},
@@ -53,7 +55,7 @@ def _client(*, details=DETAILS, **auth_kwargs):
         "components": {"securitySchemes": schemes},
         "paths": {},
     }
-    return HttpClient(spec, **auth_kwargs)
+    return cls(spec, **auth_kwargs)
 
 
 def _authorization(client):
@@ -85,6 +87,9 @@ REFUSALS = [
     _response("<html>", 502),
     _response("<html>"),
     _response({}),
+    _response(None),
+    _response(["x"]),
+    ConnectionError("no answer"),
 ]
 
 
@@ -105,7 +110,7 @@ def test_a_refused_refresh_without_login_inputs_raises(service, refusal):
     client = _client(jwt="given")
     client.refresh_inputs["refresh_token"] = "r1"
     answers[REFRESH] = refusal
-    with pytest.raises((AuthorizationError, ValueError)):
+    with pytest.raises((AuthorizationError, ValueError, ConnectionError)):
         client.refresh_login()
     assert [url for url, _ in posts] == [REFRESH]
     assert _authorization(client) == "Bearer given"
@@ -137,3 +142,48 @@ def test_a_profile_replaces_the_login_inputs(service, tmp_path):
     client = _client(**INPUTS)
     client.set_profile("other", str(config))
     assert posts == [(LOGIN, {"password": "q"})]
+
+
+def test_inputs_that_are_false_or_zero_are_posted(service):
+    _, posts = service
+    details = {**DETAILS, "login_inputs": ["account", "remember"]}
+    _client(details=details, account=0, remember=False).ensure_login()
+    assert posts == [(LOGIN, {"account": 0, "remember": False})]
+
+
+def test_a_refresh_takes_the_login_inputs_that_it_asks_for(service):
+    _, posts = service
+    details = {**DETAILS, "refresh_inputs": ["email", "refresh_token"]}
+    client = _client(details=details, **INPUTS)
+    client.ensure_login()
+    client.refresh_login()
+    assert posts[-1] == (REFRESH, {"email": "e", "refresh_token": "r1"})
+
+
+@pytest.mark.parametrize("answer", [{"jwt": "other-1"}, {"error": "refused"}])
+def test_a_profile_starts_without_refresh_inputs(service, tmp_path, answer):
+    answers, posts = service
+    config = tmp_path / "credentials.json"
+    config.write_text(json.dumps({"other": {"email": "o", "password": "q"}}))
+    client = _client(**INPUTS)
+    client.ensure_login()
+    answers[LOGIN] = _response(answer)
+    for login in (lambda: client.set_profile("other", str(config)), client.refresh_login):
+        try:
+            login()
+        except AuthorizationError:
+            assert "error" in answer
+        assert posts[-1] == (LOGIN, {"email": "o", "password": "q"})
+
+
+def test_the_refresh_url_of_a_subclass_is_used(service):
+    _, posts = service
+
+    class Client(HttpClient):
+        refresh_url = REFRESH
+
+    details = {k: v for k, v in DETAILS.items() if k != "refresh_url"}
+    client = _client(cls=Client, details=details, **INPUTS)
+    client.ensure_login()
+    client.refresh_login()
+    assert posts[-1][0] == REFRESH
