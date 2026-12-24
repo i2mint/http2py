@@ -5,21 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-24 08:32 UTC** from commit <a href="https://github.com/i2mint/http2py/commit/1ad33eab73e7c43255d51d48670f0e1444857647"><code>1ad33ea</code></a> on branch <code>master</code>, for **http2py 0.1.47** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-24 08:43 UTC** from commit <a href="https://github.com/i2mint/http2py/commit/a10a68306b4761f97f017d87f4b36c1bc0126ed5"><code>a10a683</code></a> on branch <code>master</code>, for **http2py 0.1.48** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.47) is ahead of the latest release on PyPI (0.1.46): these docs describe unreleased code.
+- The documented version (0.1.48) is ahead of the latest release on PyPI (0.1.47): these docs describe unreleased code.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/http2py/commit/1ad33eab73e7c43255d51d48670f0e1444857647"><code>1ad33eab73e7c43255d51d48670f0e1444857647</code></a> |
+| Commit | <a href="https://github.com/i2mint/http2py/commit/a10a68306b4761f97f017d87f4b36c1bc0126ed5"><code>a10a68306b4761f97f017d87f4b36c1bc0126ed5</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | <code>0.1.47</code> |
+| Tags at this commit | <code>0.1.48</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/i2mint/http2py</code> |
 
@@ -28,9 +28,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>i2mint/http2py</code> |
-| Run | <a href="https://github.com/i2mint/http2py/actions/runs/51546077159">51546077159</a> |
+| Run | <a href="https://github.com/i2mint/http2py/actions/runs/51547852051">51547852051</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>4c59c0417596b39444b80b4b0191ce28dceab699</code> (in the history of the built commit) |
+| Event commit | <code>ffbf66845df601b2cd0af84876b60d9e39de2c10</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +55,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/http2py/0.1.46/">0.1.46</a>, older than the documented version (0.1.47).
+Latest release: <a href="https://pypi.org/project/http2py/0.1.47/">0.1.47</a>, older than the documented version (0.1.48).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/http2py && cd http2py
-git checkout 1ad33eab73e7c43255d51d48670f0e1444857647
+git checkout a10a68306b4761f97f017d87f4b36c1bc0126ed5
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

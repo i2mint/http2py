@@ -261,7 +261,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">glom</span><span class="w"> </span><span class="kn">import</span> <span class="n">glom</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">requests</span><span class="w"> </span><span class="kn">import</span> <span class="n">request</span><span class="p">,</span> <span class="n">get</span><span class="p">,</span> <span class="n">Session</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">requests</span><span class="w"> </span><span class="kn">import</span> <span class="n">RequestException</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">get</span><span class="p">,</span> <span class="n">Session</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">i2.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AuthorizationError</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">http2py.authentication</span><span class="w"> </span><span class="kn">import</span> <span class="n">mk_auth</span><span class="p">,</span> <span class="n">DFLT_CONFIG_FILENAME</span>
@@ -407,15 +407,23 @@
             <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">login_url</span> <span class="o">=</span> <span class="n">login_details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"login_url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">login_input_keys</span> <span class="o">=</span> <span class="n">login_details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"login_inputs"</span><span class="p">,</span> <span class="p">[])</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">login_args</span> <span class="o">=</span> <span class="p">{}</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">auth_kwargs</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_input_keys</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">login_args</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">auth_kwargs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="ow">or</span> <span class="kc">False</span>
+            <span class="c1"># that of a subclass, if it has one, is before the document's</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">refresh_url</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">refresh_url</span> <span class="ow">or</span> <span class="n">login_details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+                <span class="s2">"refresh_url"</span><span class="p">,</span> <span class="s2">""</span>
+            <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">login_args</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filled_login_inputs</span><span class="p">(</span><span class="n">auth_kwargs</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">refresh_input_keys</span> <span class="o">=</span> <span class="n">login_details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"refresh_inputs"</span><span class="p">,</span> <span class="p">[])</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">login_response_keys</span> <span class="o">=</span> <span class="n">login_details</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"outputs"</span><span class="p">,</span> <span class="p">[])</span>
             <span class="n">jwt</span> <span class="o">=</span> <span class="n">auth_kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"jwt"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">jwt</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">set_header</span><span class="p">({</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">jwt</span><span class="si">}</span><span class="s2">"</span><span class="p">})</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_filled_login_inputs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inputs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="n">k</span><span class="p">:</span> <span class="n">v</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">inputs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_input_keys</span> <span class="ow">and</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">register_method</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">url_template</span><span class="p">,</span> <span class="n">http_method</span><span class="p">,</span> <span class="n">openapi_method_spec</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">pathname</span><span class="o">=</span><span class="kc">None</span>
@@ -533,13 +541,43 @@
         <span class="n">login_result</span> <span class="o">=</span> <span class="n">request</span><span class="p">(</span><span class="s2">"post"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">login_args</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">receive_login</span><span class="p">(</span><span class="n">login_result</span><span class="p">)</span>
 
+<div class="viewcode-block" id="HttpClient.refresh_login">
+<a class="viewcode-back" href="../../_autosummary/http2py.client.html#http2py.client.HttpClient.refresh_login">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">refresh_login</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Renew the credentials at the refresh url, or by a login: without a refresh</span>
+<span class="sd">        url or refresh inputs, or if the refresh fails and there are login inputs.</span>
+
+<span class="sd">        The refresh inputs that a login does not give, such as an account name, are</span>
+<span class="sd">        taken from the login inputs."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_url</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_inputs</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_login</span><span class="p">()</span>
-        <span class="n">refresh_result</span> <span class="o">=</span> <span class="n">request</span><span class="p">(</span>
-            <span class="s2">"post"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">refresh_inputs</span>
-        <span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">receive_login</span><span class="p">(</span><span class="n">refresh_result</span><span class="p">)</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">k</span><span class="p">:</span> <span class="n">v</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">login_args</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_input_keys</span>
+        <span class="p">}</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">response</span> <span class="o">=</span> <span class="n">request</span><span class="p">(</span>
+                <span class="s2">"post"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_url</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">inputs</span><span class="p">,</span> <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">refresh_inputs</span><span class="p">}</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">response</span><span class="o">.</span><span class="n">ok</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">AuthorizationError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"The refresh was refused (status </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">)"</span>
+                <span class="p">)</span>
+            <span class="n">refresh_result</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">refresh_result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">AuthorizationError</span><span class="p">(</span><span class="s2">"The refresh gave no object"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="s2">"jwt"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_response_keys</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">refresh_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"jwt"</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">AuthorizationError</span><span class="p">(</span>
+                    <span class="n">refresh_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"The refresh gave no jwt"</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">receive_login</span><span class="p">(</span><span class="n">refresh_result</span><span class="p">)</span>
+        <span class="c1"># RequestException: no answer; ValueError: an answer that is not JSON</span>
+        <span class="k">except</span> <span class="p">(</span><span class="n">AuthorizationError</span><span class="p">,</span> <span class="n">RequestException</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_args</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_login</span><span class="p">()</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="nf">receive_login</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">login_result</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">error</span> <span class="o">=</span> <span class="n">login_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -550,8 +588,8 @@
             <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">"jwt"</span><span class="p">:</span>
                 <span class="n">auth_header</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">set_header</span><span class="p">(</span><span class="n">auth_header</span><span class="p">)</span>
-            <span class="k">elif</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_input_keys</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">refresh_inputs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+            <span class="k">elif</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">refresh_input_keys</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">refresh_inputs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>  <span class="c1"># else the one in use stays</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">set_profile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_CONFIG_FILENAME</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">new_auth</span> <span class="o">=</span> <span class="n">mk_auth</span><span class="p">({},</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_input_keys</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">profile</span><span class="p">)</span>
@@ -559,10 +597,11 @@
             <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"Could not find authentication credentials for profile </span><span class="si">{</span><span class="n">profile</span><span class="si">}</span><span class="s2"> in file </span><span class="si">{</span><span class="n">config</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">new_auth</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">login_input_keys</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">login_args</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">new_auth</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="ow">or</span> <span class="kc">False</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_login</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_args</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filled_login_inputs</span><span class="p">(</span><span class="n">new_auth</span><span class="p">)</span>
+        <span class="c1"># a profile starts afresh</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">refresh_inputs</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"Authorization"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_login</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">is_request_method</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">methodname</span><span class="p">):</span>
         <span class="n">method</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">methodname</span><span class="p">)</span>
@@ -596,7 +635,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=8a47a6c3"></script>
+</div><script src="../../_static/documentation_options.js?v=28305784"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

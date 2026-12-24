@@ -25,3 +25,11 @@ as `session` or `handle_request`). A route that cannot be an attribute is
 still reachable as `client.routes[name]`, and a warning says so. The purely
 informational attributes (`title`, `version`, `base_url`), which the client
 never reads after `__init__`, can be taken by a route.
+
+#### refresh_login()
+
+Renew the credentials at the refresh url, or by a login: without a refresh
+url or refresh inputs, or if the refresh fails and there are login inputs.
+
+The refresh inputs that a login does not give, such as an account name, are
+taken from the login inputs.

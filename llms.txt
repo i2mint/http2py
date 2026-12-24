@@ -20,7 +20,7 @@
 - [http2py.py2request](_autosummary/http2py.py2request.html.md): Won’t show the details here, but if you are used to it’s not that hard,
 - [http2py.testing_utils](_autosummary/http2py.testing_utils.html.md): Helpers for testing code that talks to an http service.
 - [http2py.util](_autosummary/http2py.util.html.md): Small general-purpose helpers: data files, dict defaults, JSON-ability checks.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 08:32 UTC from commit 1ad33ea on branch master, for http2...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 08:43 UTC from commit a10a683 on branch master, for http2...
 
 ## Optional
 

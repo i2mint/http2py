@@ -1,4 +1,4 @@
-> built 2026-12-24 08:32 UTC from 1ad33ea (master) · http2py 0.1.47. Details: build_info.json
+> built 2026-12-24 08:43 UTC from a10a683 (master) · http2py 0.1.48. Details: build_info.json
 
 # index.html.md
 
@@ -389,6 +389,14 @@ as `session` or `handle_request`). A route that cannot be an attribute is
 still reachable as `client.routes[name]`, and a warning says so. The purely
 informational attributes (`title`, `version`, `base_url`), which the client
 never reads after `__init__`, can be taken by a route.
+
+#### refresh_login()
+
+Renew the credentials at the refresh url, or by a login: without a refresh
+url or refresh inputs, or if the refresh fails and there are login inputs.
+
+The refresh inputs that a login does not give, such as an account name, are
+taken from the login inputs.
 
 
 # _autosummary/http2py.constants.html.md
@@ -796,20 +804,20 @@ Adds defaults to every (mapping) value of every item of d
 
 # About this build
 
-This documentation was built on **2026-12-24 08:32 UTC** from commit 1ad33ea on branch master, for **http2py 0.1.47** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:43 UTC** from commit a10a683 on branch master, for **http2py 0.1.48** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.47) is ahead of the latest release on PyPI (0.1.46): these docs describe unreleased code.
+- The documented version (0.1.48) is ahead of the latest release on PyPI (0.1.47): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1ad33eab73e7c43255d51d48670f0e1444857647 |
+| Commit              | a10a68306b4761f97f017d87f4b36c1bc0126ed5 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.47                                   |
+| Tags at this commit | 0.1.48                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/http2py        |
 
@@ -818,9 +826,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/http2py                                                                |
-| Run          | 51546077159                                                                   |
+| Run          | 51547852051                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4c59c0417596b39444b80b4b0191ce28dceab699 (in the history of the built commit) |
+| Event commit | ffbf66845df601b2cd0af84876b60d9e39de2c10 (in the history of the built commit) |
 
 ## Tools
 
@@ -845,13 +853,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.46, older than the documented version (0.1.47).
+Latest release: 0.1.47, older than the documented version (0.1.48).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/http2py && cd http2py
-git checkout 1ad33eab73e7c43255d51d48670f0e1444857647
+git checkout a10a68306b4761f97f017d87f4b36c1bc0126ed5
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
