@@ -682,7 +682,8 @@ def _response_type(openapi_method_spec):
     that of its 200, else of the first 2xx that has content."""
     responses = openapi_method_spec.get("responses") or {}
     for status in sorted(responses, key=lambda status: str(status) != "200"):
-        content = str(status).startswith("2") and responses[status].get("content")
+        content = (responses[status] or {}).get("content")
+        content = content if str(status).startswith("2") else None
         if content:
             return next(iter(content))
     return None
