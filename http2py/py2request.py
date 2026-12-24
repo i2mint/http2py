@@ -677,6 +677,18 @@ def _route_name(openapi_method_spec, method, pathname, url_template):
     return name or default_path_to_func_name(method, pathname.strip("/") or "root")
 
 
+def _response_type(openapi_method_spec):
+    """The content type of a route's successful answer, or None if it declares none:
+    that of its 200, else of the first 2xx that has content."""
+    responses = openapi_method_spec.get("responses") or {}
+    for status in sorted(responses, key=lambda status: str(status) != "200"):
+        content = (responses[status] or {}).get("content")
+        content = content if str(status).startswith("2") else None
+        if content:
+            return next(iter(content))
+    return None
+
+
 def mk_method_spec_from_openapi_method_spec(
     openapi_method_spec,
     method="post",
@@ -745,9 +757,11 @@ def mk_method_spec_from_openapi_method_spec(
         method_name=_route_name(openapi_method_spec, method, pathname, url_template),
         docstring=openapi_method_spec.get("description", ""),
         content_type=content_type,
-        response_type=next(iter(glom(openapi_method_spec, f"responses.200.content"))),
         arg_specs=arg_specs,
     )
+    response_type = _response_type(openapi_method_spec)
+    if response_type is not None:
+        method_spec["response_type"] = response_type
     return method_spec
 
 
